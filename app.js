@@ -589,6 +589,263 @@ const figure = (src, alt, title, tag) => `
 `;
 
 /* --------------------------------------------------------------------------
+   Interactive Annotated Factory Hotspot Maps ("How It Works" Explorers)
+   -------------------------------------------------------------------------- */
+const HOTSPOTS = {
+  cps: {
+    src: 'assets/cps-smart-factory.webp',
+    alt: 'Cutaway smart factory motor with thermal and vibration sensors, PLC edge controller, cloud servers, and technician tablet',
+    title: 'Interactive Factory Map · Tap any pulsing number (1–5) to see how it works',
+    tag: 'Figure 2 & 4 · How CPS Works',
+    points: [
+      { x: 28, y: 36, short: 'Sensors', title: '1 · Thermal & Vibration Sensors (OT · Layer 1)', desc: 'Mounted directly on the motor housing, they measure heat (°C) and vibration (mm/s) continuously—turning physical wear into live digital telemetry.' },
+      { x: 23, y: 65, short: 'Motor & Belt', title: '2 · Industrial Motor & Conveyor (Physical Layer)', desc: 'The muscle moving products down the line. When bearings degrade or loads jam, friction spikes heat and vibration long before total failure.' },
+      { x: 56, y: 50, short: 'PLC / Edge', title: '3 · PLC & Edge Controller (Layers 2–3)', desc: 'The instant-reflex local brain next to the machine. Over OPC UA / MQTT it reacts in milliseconds (slowing the drive at 80°C) without waiting for cloud round-trips.' },
+      { x: 71, y: 22, short: 'Cloud & AI', title: '4 · Cloud Platform & AI Analytics (Layers 3–4)', desc: 'Stores multi-plant history across the Big Data 4 Vs and runs ML models that forecast bearing breakdowns days ahead of time.' },
+      { x: 76, y: 74, short: 'Engineer & Loop', title: '5 · Technician Tablet + Closed Feedback Loop (Layer 5)', desc: 'The engineer receives the predictive alert, schedules maintenance in ERP/MES, and the amber return loop confirms the motor cooled back down.' }
+    ]
+  },
+  tech: {
+    src: 'assets/tech-ecosystem.webp',
+    alt: 'Smart factory hub with 3D metal printer, AR glasses technician inspecting pump, RFID pallet portal with AGV, and inspection drone over solar roof',
+    title: 'Interactive 9-Pillar Factory · Tap pins (1–4) to imagine each station in action',
+    tag: 'Figure 3 · Inside the 9 Pillars',
+    points: [
+      { x: 25, y: 72, short: '3D Printer', title: '1 · Additive Manufacturing (3D Metal Printer)', desc: 'A precision laser fuses metal or polymer powder layer by layer to print complex gears in one solid piece—eliminating molds and assembly for custom small batches.' },
+      { x: 34, y: 28, short: 'AR + Twin', title: '2 · Augmented Reality & Digital Twin Station', desc: 'Wearing AR smart glasses, the technician sees exploded 3D schematics and live pump diagnostics floating right over the physical machine—slashing repair errors.' },
+      { x: 73, y: 66, short: 'RFID + AGV', title: '3 · Autonomous Guided Vehicle (AGV) + RFID Gate', desc: 'A self-driving AGV carries pallets under an RFID radio arch that automatically logs every item’s ID, stock location, and expiry date straight into ERP.' },
+      { x: 82, y: 18, short: 'Drone & Solar', title: '4 · Inspection Drone & Smart Renewable Roof', desc: 'Autonomous drones inspect hard-to-reach rooftops and solar arrays while smart energy sensors balance clean electricity across the factory.' }
+    ]
+  },
+  i5: {
+    src: 'assets/industry5-human-cobot.webp',
+    alt: 'Industrial engineer collaborating side by side with a cobot arm assembling a motor with safety rings, solar panels, and wind turbines outside',
+    title: 'Interactive Industry 5.0 Workbench · Tap pins (1–4) to see human–machine teamwork',
+    tag: 'Table 8 · How Industry 5.0 Works',
+    points: [
+      { x: 38, y: 38, short: 'Engineer', title: '1 · Human Engineer (Judgment & Creativity)', desc: 'In Industry 5.0, humans are not replaced—they act as decision makers and partners, handling delicate inspection and creative problem-solving.' },
+      { x: 66, y: 47, short: 'Cobot Arm', title: '2 · Collaborative Robot (Cobot)', desc: 'Force-limiting joint sensors let the cobot hold heavy motor assemblies right beside a worker without heavy steel cages, pausing gently on any unexpected contact.' },
+      { x: 53, y: 74, short: 'Safety Rings', title: '3 · Smart Optical Safety Workspace', desc: 'Projected proximity rings detect when the engineer’s hands enter the inner zone and automatically reduce cobot speed for effortless, safe collaboration.' },
+      { x: 16, y: 49, short: 'Green Energy', title: '4 · Sustainable & Circular Smart Plant', desc: 'Solar panels, wind power, and circular material loops pair productivity with environmental resilience and worker well-being (Table 8).' }
+    ]
+  }
+};
+
+const activeHotspots = { cps: 0, tech: 0, i5: 0 };
+
+function renderHotspotExplorer(key) {
+  const cfg = HOTSPOTS[key];
+  const curIdx = activeHotspots[key] || 0;
+  const pt = cfg.points[curIdx];
+  return `
+    <section class="hotspot-explorer" data-explorer="${key}" aria-label="${cfg.title}">
+      <div class="hotspot-stage">
+        <img src="${cfg.src}" alt="${cfg.alt}" width="1280" height="720">
+        ${cfg.points.map((p, i) => `
+          <button type="button" class="hotspot-pin${i === curIdx ? ' is-active' : ''}" style="left:${p.x}%;top:${p.y}%" data-hotspot-key="${key}" data-hotspot-idx="${i}" aria-label="Inspect ${p.short}">${i + 1}</button>
+        `).join('')}
+      </div>
+      <div class="hotspot-bar">
+        <span><strong>${cfg.title}</strong></span>
+        <span class="figure-tag">${cfg.tag}</span>
+      </div>
+      <div class="hotspot-detail" id="hotspotDetail-${key}" aria-live="polite">
+        <div class="hotspot-detail-num">0${curIdx + 1}</div>
+        <div>
+          <h4>${pt.title}</h4>
+          <p>${pt.desc}</p>
+        </div>
+      </div>
+      <div class="hotspot-pills">
+        ${cfg.points.map((p, i) => `
+          <button type="button" class="hotspot-pill${i === curIdx ? ' is-active' : ''}" data-hotspot-key="${key}" data-hotspot-idx="${i}">${i + 1}. ${p.short}</button>
+        `).join('')}
+      </div>
+    </section>
+  `;
+}
+
+function updateHotspotInPlace(key, idx) {
+  activeHotspots[key] = idx;
+  const cfg = HOTSPOTS[key];
+  const pt = cfg.points[idx];
+  const root = document.querySelector(`[data-explorer="${key}"]`);
+  if (!root) return;
+  root.querySelectorAll(`[data-hotspot-key="${key}"]`).forEach(el => {
+    el.classList.toggle('is-active', Number(el.dataset.hotspotIdx) === idx);
+  });
+  const detail = document.getElementById(`hotspotDetail-${key}`);
+  if (detail) {
+    detail.innerHTML = `
+      <div class="hotspot-detail-num">0${idx + 1}</div>
+      <div>
+        <h4>${pt.title}</h4>
+        <p>${pt.desc}</p>
+      </div>
+    `;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Animated "How Factories Work" SVG Motion Graphics
+   -------------------------------------------------------------------------- */
+function renderMotionLineComparison() {
+  return `
+    <section class="motion-card" aria-label="Animated comparison of Industry 3.0 fixed production line versus Industry 4.0 smart adaptive line">
+      <div class="motion-head">
+        <strong>How It Works · Industry 3.0 Fixed Line vs. Industry 4.0 Smart Adaptive Line</strong>
+        <span class="motion-badge">LIVE ANIMATION</span>
+      </div>
+      <div class="motion-stage">
+        <svg viewBox="0 0 640 245" role="img" aria-label="Top track shows Industry 3.0 blind conveyor; bottom track shows Industry 4.0 optical sensor automatically diverting a defective part while notifying ERP">
+          <!-- Top Track: Industry 3.0 -->
+          <text x="16" y="22" fill="#94a3b8" font-size="11.5" font-weight="700" font-family="JetBrains Mono, monospace">INDUSTRY 3.0 · FIXED AUTOMATION (NO LIVE FEEDBACK)</text>
+          <rect x="16" y="48" width="440" height="16" rx="8" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+          <line x1="26" y1="56" x2="446" y2="56" stroke="#64748b" stroke-width="2" class="flow-dash-slow"/>
+          <g class="belt-box-1"><rect x="26" y="29" width="26" height="19" rx="4" fill="#3b82f6"/></g>
+          <g class="belt-box-2"><rect x="26" y="29" width="26" height="19" rx="4" fill="#ef4444"/><text x="39" y="42" fill="#fff" font-size="10" font-weight="800" text-anchor="middle">!</text></g>
+          <rect x="472" y="28" width="152" height="44" rx="10" fill="#1e293b" stroke="#ef4444" stroke-width="1.5"/>
+          <text x="548" y="47" fill="#f87171" font-size="11" font-weight="700" font-family="JetBrains Mono, monospace" text-anchor="middle">BLIND CYCLE</text>
+          <text x="548" y="62" fill="#cbd5e1" font-size="10.5" text-anchor="middle">Defect passes unnoticed</text>
+
+          <line x1="16" y1="96" x2="624" y2="96" stroke="#1e293b" stroke-width="1.5"/>
+
+          <!-- Bottom Track: Industry 4.0 -->
+          <text x="16" y="118" fill="#2dd4bf" font-size="11.5" font-weight="700" font-family="JetBrains Mono, monospace">INDUSTRY 4.0 · SMART ADAPTIVE LINE (SENSE → DECIDE → ACT)</text>
+          <!-- Optical Sensor Arch -->
+          <rect x="195" y="128" width="46" height="22" rx="6" fill="#0d9488"/>
+          <text x="218" y="143" fill="#fff" font-size="9.5" font-weight="800" font-family="JetBrains Mono, monospace" text-anchor="middle">SENSOR</text>
+          <polygon points="205,150 231,150 239,174 197,174" fill="#14b8a6" opacity="0.25" class="pulse-dot"/>
+
+          <!-- Main Conveyor + Divert Branch -->
+          <rect x="16" y="174" width="440" height="16" rx="8" fill="#172531" stroke="#14b8a6" stroke-width="1.5"/>
+          <line x1="26" y1="182" x2="446" y2="182" stroke="#2dd4bf" stroke-width="2" class="flow-dash"/>
+          <path d="M240 190 L272 222 H380" fill="none" stroke="#f59e0b" stroke-width="10" stroke-linecap="round" opacity="0.35"/>
+          <path d="M240 190 L272 222 H380" fill="none" stroke="#fbbf24" stroke-width="2" class="flow-dash"/>
+          <text x="388" y="226" fill="#fbbf24" font-size="10.5" font-weight="700" font-family="JetBrains Mono, monospace">REWORK BAY</text>
+
+          <!-- Moving Good Box + Diverted Bad Box -->
+          <g class="belt-box-smart"><rect x="26" y="155" width="26" height="19" rx="4" fill="#10b981"/></g>
+          <g class="belt-box-divert"><rect x="26" y="155" width="26" height="19" rx="4" fill="#f59e0b"/><text x="39" y="168" fill="#0b1a22" font-size="10" font-weight="800" text-anchor="middle">!</text></g>
+
+          <!-- Data Link to AI / ERP -->
+          <path d="M241 139 H472" fill="none" stroke="#60a5fa" stroke-width="2.5" class="flow-dash"/>
+          <rect x="472" y="122" width="152" height="72" rx="10" fill="#132535" stroke="#2dd4bf" stroke-width="1.5"/>
+          <text x="548" y="143" fill="#d9fa82" font-size="11" font-weight="800" font-family="JetBrains Mono, monospace" text-anchor="middle">PLC + AI + ERP</text>
+          <text x="548" y="160" fill="#e2edf5" font-size="10.5" text-anchor="middle">1. Spots defect live</text>
+          <text x="548" y="175" fill="#e2edf5" font-size="10.5" text-anchor="middle">2. Diverts bad unit</text>
+          <text x="548" y="189" fill="#34d399" font-size="10.5" text-anchor="middle">3. Line never stops!</text>
+        </svg>
+      </div>
+      <div class="motion-foot">Watch the difference: in <strong>Industry 3.0</strong>, machines repeat a blind sequence even when a red defective unit rolls through. In <strong>Industry 4.0</strong>, the optical sensor alerts the PLC &amp; ERP in real time to divert the yellow faulty part to rework while healthy green units keep moving.</div>
+    </section>
+  `;
+}
+
+function renderMotionDataLoop() {
+  return `
+    <section class="motion-card" aria-label="Animated 6-step closed data loop showing signals flowing continuously around a smart factory">
+      <div class="motion-head">
+        <strong>How Data Moves Inside a Smart Factory · Animated Closed Loop (Figure 4)</strong>
+        <span class="motion-badge">6-STEP LIVE FLOW</span>
+      </div>
+      <div class="motion-stage">
+        <svg viewBox="0 0 640 210" role="img" aria-label="Animated loop from 1 SENSE to 2 CONNECT to 3 STORE to 4 ANALYSE to 5 DECIDE to 6 ACT and back to 1 SENSE">
+          <!-- Animated Loop Track -->
+          <rect x="95" y="44" width="450" height="122" rx="22" fill="none" stroke="#1e3a4c" stroke-width="6"/>
+          <rect x="95" y="44" width="450" height="122" rx="22" fill="none" stroke="#2dd4bf" stroke-width="3" class="flow-dash"/>
+
+          <!-- Center Label -->
+          <text x="320" y="99" fill="#d9fa82" font-size="12" font-weight="800" font-family="JetBrains Mono, monospace" text-anchor="middle">CONTINUOUS CLOSED LOOP</text>
+          <text x="320" y="117" fill="#94a3b8" font-size="11" text-anchor="middle">Every physical action is sensed again →</text>
+
+          <!-- Top 3 Nodes (Data UP) -->
+          <rect x="28" y="18" width="150" height="52" rx="12" fill="#d95d16"/>
+          <text x="103" y="39" fill="#fff" font-size="12" font-weight="800" font-family="JetBrains Mono, monospace" text-anchor="middle">1 · SENSE</text>
+          <text x="103" y="56" fill="#ffedd5" font-size="10.5" text-anchor="middle">Heat, vibration, RFID</text>
+
+          <rect x="245" y="18" width="150" height="52" rx="12" fill="#059669"/>
+          <text x="320" y="39" fill="#fff" font-size="12" font-weight="800" font-family="JetBrains Mono, monospace" text-anchor="middle">2 · CONNECT</text>
+          <text x="320" y="56" fill="#d1fae5" font-size="10.5" text-anchor="middle">OPC UA, MQTT, 5G</text>
+
+          <rect x="462" y="18" width="150" height="52" rx="12" fill="#0d9488"/>
+          <text x="537" y="39" fill="#fff" font-size="12" font-weight="800" font-family="JetBrains Mono, monospace" text-anchor="middle">3 · STORE</text>
+          <text x="537" y="56" fill="#ccfbf1" font-size="10.5" text-anchor="middle">Edge + Cloud Big Data</text>
+
+          <!-- Bottom 3 Nodes (Decisions DOWN) -->
+          <rect x="462" y="140" width="150" height="52" rx="12" fill="#1d4ed8"/>
+          <text x="537" y="161" fill="#fff" font-size="12" font-weight="800" font-family="JetBrains Mono, monospace" text-anchor="middle">4 · ANALYSE</text>
+          <text x="537" y="178" fill="#dbeafe" font-size="10.5" text-anchor="middle">AI / ML &amp; Digital Twin</text>
+
+          <rect x="245" y="140" width="150" height="52" rx="12" fill="#334155"/>
+          <text x="320" y="161" fill="#fff" font-size="12" font-weight="800" font-family="JetBrains Mono, monospace" text-anchor="middle">5 · DECIDE</text>
+          <text x="320" y="178" fill="#e2e8f0" font-size="10.5" text-anchor="middle">Rules, AI or Engineer</text>
+
+          <rect x="28" y="140" width="150" height="52" rx="12" fill="#dc2626"/>
+          <text x="103" y="161" fill="#fff" font-size="12" font-weight="800" font-family="JetBrains Mono, monospace" text-anchor="middle">6 · ACT</text>
+          <text x="103" y="178" fill="#fee2e2" font-size="10.5" text-anchor="middle">Drive, Robot &amp; MES</text>
+        </svg>
+      </div>
+      <div class="motion-foot">Imagine this loop running <strong>thousands of times per hour</strong>: top row moves shop-floor facts upward (<strong>OT → IT</strong>); bottom row turns insight into physical machine control (<strong>IT → OT</strong>).</div>
+    </section>
+  `;
+}
+
+function renderMotionAsyncFactory() {
+  return `
+    <section class="motion-card" aria-label="Animated comparison of rigid synchronous production line versus flexible asynchronous Industry 4.0 cells">
+      <div class="motion-head">
+        <strong>How Flexible Factories Work · Synchronous vs. Asynchronous Production (Sec. 3.7)</strong>
+        <span class="motion-badge">FACTORY FLOOR VIEW</span>
+      </div>
+      <div class="motion-stage">
+        <svg viewBox="0 0 640 215" role="img" aria-label="Left shows rigid synchronous line waiting on one bottleneck; right shows asynchronous modular cells routing custom orders in parallel">
+          <!-- Left: Synchronous -->
+          <rect x="12" y="12" width="286" height="190" rx="14" fill="#131f2a" stroke="#334155" stroke-width="1.5"/>
+          <text x="28" y="34" fill="#f87171" font-size="11.5" font-weight="800" font-family="JetBrains Mono, monospace">TRADITIONAL · SYNCHRONOUS</text>
+          <text x="28" y="50" fill="#94a3b8" font-size="10.5">Fixed rhythm · All stations wait together</text>
+          <line x1="48" y1="110" x2="262" y2="110" stroke="#64748b" stroke-width="5"/>
+          <rect x="30" y="88" width="64" height="44" rx="8" fill="#1e293b" stroke="#64748b"/>
+          <text x="62" y="114" fill="#e2e8f0" font-size="10.5" font-weight="700" text-anchor="middle">St. 1</text>
+          <rect x="122" y="88" width="64" height="44" rx="8" fill="#451a1a" stroke="#ef4444" stroke-width="2" class="pulse-dot"/>
+          <text x="154" y="109" fill="#fca5a5" font-size="10" font-weight="800" text-anchor="middle">ST. 2</text>
+          <text x="154" y="123" fill="#f87171" font-size="9" text-anchor="middle">SLOW!</text>
+          <rect x="214" y="88" width="64" height="44" rx="8" fill="#1e293b" stroke="#64748b"/>
+          <text x="246" y="114" fill="#94a3b8" font-size="10.5" font-weight="700" text-anchor="middle">IDLE</text>
+          <text x="155" y="164" fill="#cbd5e1" font-size="11" text-anchor="middle">One tool change or slowdown</text>
+          <text x="155" y="180" fill="#f87171" font-size="11" font-weight="700" text-anchor="middle">stops the entire line.</text>
+
+          <!-- Right: Asynchronous -->
+          <rect x="314" y="12" width="314" height="190" rx="14" fill="#10222b" stroke="#14b8a6" stroke-width="1.5"/>
+          <text x="330" y="34" fill="#2dd4bf" font-size="11.5" font-weight="800" font-family="JetBrains Mono, monospace">INDUSTRY 4.0 · ASYNCHRONOUS</text>
+          <text x="330" y="50" fill="#94a3b8" font-size="10.5">Smart parts route independently between modular cells</text>
+
+          <!-- Animated Smart AGV Routes -->
+          <path d="M362 110 C400 110, 405 74, 450 74 C495 74, 510 110, 565 110" fill="none" stroke="#3b82f6" stroke-width="3" class="flow-dash"/>
+          <path d="M362 110 C400 110, 405 148, 450 148 C495 148, 510 110, 565 110" fill="none" stroke="#10b981" stroke-width="3" class="flow-dash-rev"/>
+
+          <!-- Nodes -->
+          <rect x="328" y="92" width="54" height="36" rx="8" fill="#1e293b" stroke="#2dd4bf"/>
+          <text x="355" y="114" fill="#fff" font-size="10" font-weight="700" text-anchor="middle">ORDER</text>
+
+          <rect x="424" y="58" width="90" height="34" rx="8" fill="#1d4ed8"/>
+          <text x="469" y="79" fill="#fff" font-size="10" font-weight="700" text-anchor="middle">3D PRINT (A)</text>
+
+          <rect x="424" y="130" width="90" height="34" rx="8" fill="#059669"/>
+          <text x="469" y="151" fill="#fff" font-size="10" font-weight="700" text-anchor="middle">COBOT CELL (B)</text>
+
+          <rect x="550" y="92" width="64" height="36" rx="8" fill="#d95d16"/>
+          <text x="582" y="114" fill="#fff" font-size="10" font-weight="700" text-anchor="middle">RFID SHIP</text>
+
+          <text x="471" y="186" fill="#d9fa82" font-size="10.5" font-weight="700" text-anchor="middle">Custom Order A &amp; Order B run in parallel!</text>
+        </svg>
+      </div>
+      <div class="motion-foot">This is how modern smart factories (like <strong>SmartFactoryKL</strong>) achieve profitable <strong>mass customisation</strong>: modular stations work at their own pace while smart pallets carry digital order instructions from cell to cell.</div>
+    </section>
+  `;
+}
+
+/* --------------------------------------------------------------------------
    Quick Navigation Drawer
    -------------------------------------------------------------------------- */
 function renderQuickNav() {
@@ -834,6 +1091,8 @@ function renderLesson01() {
       </div>
     </div>
 
+    ${renderMotionLineComparison()}
+
     ${darija('الفرق الأساسي في الصفحة 4: في <strong>Industry 3.0</strong> نبرمجو كل ماكينة وحدها (Automation). أما في <strong>Industry 4.0</strong> نربطو كل شي مع بعض (الماكينات، المنتجات، العمال، الموردين) باش المصنع يحسّ ويقرّر ويتأقلم وحدو في الوقت الحقيقي (<strong>Autonomy</strong>).')}
 
     <section class="recall-box">
@@ -987,14 +1246,10 @@ function renderLesson02() {
       <div class="concept-card"><span class="concept-chip">4</span><h4>Decentralised Decisions</h4><p>Smart machines make simple local decisions autonomously without waiting for central control.</p></div>
     </div>
 
-    ${figure(
-      'assets/cps-smart-factory.webp',
-      'Cutaway technical illustration of an electric motor with thermal and vibration sensors connected to a PLC, cloud analytics servers, and an engineer holding a tablet with an amber feedback arrow',
-      'Inside the Closed Loop: Physical Motor → PLC / Edge → Cloud & Tablet',
-      'Figure 2 & Figure 4 · pp. 4 & 6'
-    )}
+    ${renderHotspotExplorer('cps')}
 
     <h3 class="block-title"><span class="block-num">2.4</span> The 6-Step Closed Data Loop (Figure 4 · p. 6)</h3>
+    ${renderMotionDataLoop()}
     <div class="loop-grid">
       <div class="loop-step l-1"><strong>1 · SENSE</strong><p>Sensors &amp; RFID capture temperature, vibration, position.</p></div>
       <div class="loop-step l-2"><strong>2 · CONNECT</strong><p>IoT gateways &amp; 5G move data in real time (OPC UA / MQTT).</p></div>
@@ -1051,12 +1306,7 @@ function renderLesson03() {
   return `
     <p class="lesson-intro">Industry 4.0 is not a single tool—it is a reinforcing bundle of technologies organised by the <strong>Boston Consulting Group (BCG) into nine pillars</strong> (Figure 3 &amp; Table 3, pp. 5–6), working together as a closed loop.</p>
 
-    ${figure(
-      'assets/tech-ecosystem.webp',
-      'Isometric illustration of Industry 4.0 enabling technologies: 3D metal printer, AR maintenance technician, RFID warehouse pallet portal with AGV, and solar factory with inspection drone',
-      'BCG Nine Pillars + Complementary Technologies Working Together',
-      'Figure 3 & Table 3 · pp. 5–6'
-    )}
+    ${renderHotspotExplorer('tech')}
 
     <h3 class="block-title"><span class="block-num">3.1</span> Interactive 9-Pillar Explorer (Table 3 · pp. 5–6)</h3>
     <div class="filter-row" role="tablist" aria-label="Filter pillars by role">
@@ -1169,6 +1419,8 @@ function renderLesson04() {
         </div>
       </div>
     </div>
+
+    ${renderMotionAsyncFactory()}
 
     <h3 class="block-title"><span class="block-num">4.2</span> Reported Literature Benchmarks (Figure 6 · p. 8)</h3>
     <div class="kpi-strip" aria-label="Measured Industry 4.0 benchmarks from Figure 6">
@@ -1294,12 +1546,7 @@ function renderLesson05() {
   return `
     <p class="lesson-intro">Sections 5–9 (pp. 11–15) shift from technology to <strong>real-world execution</strong>: four barrier families, Table 7 mitigations, the human-centric leap to <strong>Industry 5.0</strong>, three landmark case studies, and the <strong>5-phase adoption roadmap</strong>.</p>
 
-    ${figure(
-      'assets/industry5-human-cobot.webp',
-      'Editorial illustration of an industrial engineer collaborating side-by-side with a cobot arm assembling a motor in a sustainable factory with solar panels and wind turbines',
-      'Industry 5.0: Human-Centricity, Sustainability & Resilience',
-      'Table 8 · Sections 5–9 · pp. 11–15'
-    )}
+    ${renderHotspotExplorer('i5')}
 
     <h3 class="block-title"><span class="block-num">5.1</span> Interactive Decision: Choosing an SME Strategy</h3>
     <p style="color:var(--ink-secondary);margin-bottom:10px">A plant loses <strong>12 hours/month</strong> to unexpected motor failures (4,000 DZD/h) on older machines. What should management fund first?</p>
@@ -1774,6 +2021,12 @@ document.addEventListener('click', (e) => {
     });
     const grid = document.getElementById('techGrid');
     if (grid) grid.innerHTML = renderPillarCardsHtml(state.techFilter);
+    return;
+  }
+
+  const hotspotBtn = e.target.closest('[data-hotspot-key]');
+  if (hotspotBtn) {
+    updateHotspotInPlace(hotspotBtn.dataset.hotspotKey, Number(hotspotBtn.dataset.hotspotIdx));
     return;
   }
 

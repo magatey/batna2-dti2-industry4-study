@@ -674,6 +674,260 @@ details.fold .fold-body { padding: 12px 0 15px; font-size: 15px; color: var(--in
 .footer-inner strong { color: var(--ink-primary); display: block; margin-bottom: 2px; }
 .footer-inner p { margin: 0; }
 
+/* Interactive Annotated Factory Hotspot Explorer */
+.hotspot-explorer {
+  margin: 22px 0 26px;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-md);
+}
+
+.hotspot-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #0a141c;
+  overflow: hidden;
+}
+
+.hotspot-stage img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hotspot-pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2.5px solid #ffffff;
+  background: rgba(13, 26, 36, 0.88);
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+  z-index: 2;
+}
+
+.hotspot-pin::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 2px solid var(--c-lime);
+  opacity: 0.7;
+  animation: pinPulse 2.2s ease-out infinite;
+  pointer-events: none;
+}
+
+.hotspot-pin.is-active {
+  background: var(--c-lime);
+  color: #0b1b24;
+  border-color: #0b1b24;
+  transform: translate(-50%, -50%) scale(1.14);
+  z-index: 3;
+}
+
+.hotspot-pin.is-active::after {
+  border-color: var(--c-teal);
+}
+
+@keyframes pinPulse {
+  0% { transform: scale(0.88); opacity: 0.85; }
+  100% { transform: scale(1.45); opacity: 0; }
+}
+
+.hotspot-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 16px;
+  background: var(--bg-subtle);
+  border-top: 1px solid var(--border-subtle);
+  font-size: 13px;
+  color: var(--ink-secondary);
+}
+
+.hotspot-detail {
+  padding: 16px 18px;
+  background: var(--bg-elevated);
+  border-top: 1px solid var(--border-subtle);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.hotspot-detail-num {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: var(--tint-teal);
+  color: var(--text-teal);
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.hotspot-detail h4 {
+  margin: 0 0 4px;
+  font-size: 1.04rem;
+}
+
+.hotspot-detail p {
+  margin: 0;
+  font-size: 14.5px;
+  color: var(--ink-secondary);
+  line-height: 1.55;
+}
+
+.hotspot-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 18px 14px;
+  background: var(--bg-elevated);
+}
+
+.hotspot-pill {
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--bg-surface);
+  color: var(--ink-secondary);
+}
+
+.hotspot-pill.is-active {
+  background: var(--c-teal);
+  color: #062120;
+  border-color: var(--c-teal);
+}
+
+/* Animated "How Factories Work" SVG Motion Diagrams */
+.motion-card {
+  margin: 20px 0 24px;
+  background: #0c1720;
+  color: #e2edf5;
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+}
+
+.motion-head {
+  padding: 13px 18px;
+  background: rgba(255, 255, 255, 0.04);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.motion-head strong {
+  font-size: 14.5px;
+  color: #ffffff;
+}
+
+.motion-badge {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--c-lime);
+  background: rgba(217, 250, 130, 0.14);
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.motion-stage {
+  padding: 14px 16px 10px;
+}
+
+.motion-stage svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.motion-foot {
+  padding: 11px 18px 14px;
+  font-size: 13.5px;
+  color: #a9c0d1;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  line-height: 1.5;
+}
+
+/* Smooth SVG Flow Animations */
+.flow-dash {
+  stroke-dasharray: 8 8;
+  animation: dashMove 1.4s linear infinite;
+}
+
+.flow-dash-slow {
+  stroke-dasharray: 7 9;
+  animation: dashMove 2.2s linear infinite;
+}
+
+.flow-dash-rev {
+  stroke-dasharray: 8 8;
+  animation: dashMoveRev 1.6s linear infinite;
+}
+
+@keyframes dashMove {
+  from { stroke-dashoffset: 32; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes dashMoveRev {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: 32; }
+}
+
+.belt-box-1 { animation: slideBox 5s linear infinite; }
+.belt-box-2 { animation: slideBox 5s linear infinite -2.5s; }
+.belt-box-smart { animation: slideBox 4.6s linear infinite; }
+.belt-box-divert { animation: divertBox 4.6s linear infinite -2.3s; }
+
+@keyframes slideBox {
+  0% { transform: translateX(0); opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { transform: translateX(380px); opacity: 0; }
+}
+
+@keyframes divertBox {
+  0% { transform: translate(0, 0); opacity: 0; }
+  10% { opacity: 1; }
+  48% { transform: translate(190px, 0); opacity: 1; }
+  72% { transform: translate(235px, 34px); opacity: 1; }
+  95% { transform: translate(285px, 34px); opacity: 1; }
+  100% { transform: translate(295px, 34px); opacity: 0; }
+}
+
+.pulse-dot {
+  animation: softGlow 1.8s ease-in-out infinite;
+}
+
+@keyframes softGlow {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
+}
+
 /* Responsive */
 @media (max-width: 800px) {
   .hero-card { grid-template-columns: 1fr; }
