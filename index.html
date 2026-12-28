@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Industry 4.0 · The connected factory | Batna 2</title>
+<style>
+*{box-sizing:border-box} :root{--ink:#122c38;--teal:#006760;--lime:#d9fa82;--paper:#f7f6ef;--line:#d5ded9}
+body{margin:0;color:var(--ink);background:var(--paper);font:17px/1.55 system-ui,sans-serif}
+button,input{font:inherit;cursor:pointer}button{border:1px solid var(--line);background:white;border-radius:13px;padding:12px 16px;color:inherit;font-weight:650;text-align:left;min-height:46px}button:focus-visible,summary:focus-visible{outline:3px solid #ef8136;outline-offset:3px}button:hover{border-color:var(--teal)}
+header{position:sticky;top:0;background:var(--paper);z-index:3;border-bottom:1px solid var(--line)}
+.wrap{width:min(880px,92%);margin:auto}header .wrap{padding:12px 0}.row,nav{display:flex;align-items:center;justify-content:space-between;gap:10px}
+small,.label{font-size:13px;letter-spacing:1.3px;text-transform:uppercase;font-weight:800;color:var(--teal)}
+progress{width:100%;display:block;height:7px;border:none;border-radius:8px;overflow:hidden;margin-top:8px;background:#dfe7e3;accent-color:var(--teal)}
+progress::-webkit-progress-bar{background:#dfe7e3}progress::-webkit-progress-value{background:var(--teal);transition:width .35s}
+main{padding:22px 0 10px}article{padding:clamp(19px,4vw,40px);background:#fff;border:1px solid var(--line);border-radius:26px}
+h1,h2,h3,p{margin:0 0 14px}h1,h2{font-size:clamp(30px,5vw,48px);line-height:1.08;letter-spacing:-.045em}h3{font-size:20px;line-height:1.3}h1:focus,h2:focus{outline:0}
+.hero{background:var(--ink);color:white;display:grid;grid-template-columns:1.2fr 1fr;align-items:center;overflow:hidden;gap:12px}.hero small{color:var(--lime)}.hero h1{margin-top:12px}.hero p{color:#dceae9}
+svg{width:100%;display:block} .primary{background:var(--ink);color:white;border:none;text-align:center}.hero button{background:var(--lime);color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:18px 0}.grid button{font-size:16px}.grid b{display:block;font-size:22px;color:var(--teal)}.active,.correct{background:#d8f5e4;border-color:#00795d}.wrong{background:#fff0e6;border-color:#ce5c23}
+.note,.dar{padding:16px 18px;background:#eef6f4;border-radius:15px;margin:16px 0}.dar{background:#fff3da;font-size:19px;line-height:1.65}.dar small{color:#895019;display:block;font-size:12px}
+details{border-bottom:1px solid var(--line);padding:12px 0}summary{cursor:pointer;font-weight:700;padding:5px 0}details p{margin:8px 0 0}
+nav{margin:18px 0}nav .primary{flex:1}footer{font-size:13px;color:#466069;padding:0 0 24px}
+.track{background:#102e39;color:white;padding:18px;border-radius:18px;margin:16px 0}.track svg{max-height:160px}.track input{width:100%;accent-color:var(--lime);height:34px}.track strong{color:var(--lime)}
+.choices{display:grid;gap:9px}.choices button{font-weight:550}.choices button:disabled{color:inherit;cursor:default}.readout{min-height:85px} .map{display:grid;gap:8px;margin-top:18px}.map button{display:flex;align-items:center;gap:14px;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:9px 4px}.map span{color:var(--teal);font-size:14px}.map b{margin-left:auto;color:var(--teal)}
+@media(max-width:630px){.hero{grid-template-columns:1fr}.hero svg{max-height:166px;grid-row:1}.hero p{font-size:16px}.wrap{width:93%}body{font-size:16px}.grid button{padding:10px;font-size:15px}header small{font-size:12px}nav button{font-size:15px}}
+.grid button,.map button{min-width:0;overflow-wrap:anywhere}.map b,.map span{flex-shrink:0}
+@media(max-width:380px){.grid{grid-template-columns:1fr}.grid b{display:inline;margin-right:10px}header small{letter-spacing:.4px}#percent{font-size:14px;white-space:nowrap}nav button{padding:10px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<header><div class="wrap"><div class="row"><small>Batna 2 &nbsp; / &nbsp; Master 2 DTI</small><strong id="percent"></strong></div><progress id="bar" max="100" aria-label="Chapter progress"></progress></div></header>
+<main class="wrap" id="app"></main>
+<footer class="wrap">Study guide based on Karima Saidi’s <i>Industry 4.0 and Technologies</i>, Chapter 1, pp. 2–20. University of Batna 2.</footer>
+<script>
+const art=`<svg viewBox="0 0 330 230" role="img" aria-label="Connected factory with a robotic arm and a conveyor">
+<defs><pattern id="dots" width="15" height="15" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#43626a"/></pattern></defs>
+<rect width="330" height="230" fill="url(#dots)"/><circle cx="169" cy="113" r="99" fill="#18434b"/>
+<path d="M34 49H94V25H234V57H295" stroke="#68d9c5" stroke-dasharray="4 6" fill="none" stroke-width="2"/>
+<g fill="#d9fa82"><circle cx="34" cy="49" r="6"/><circle cx="295" cy="57" r="6"/><circle cx="94" cy="25" r="5"/></g>
+<path d="M30 183H300" stroke="#9bc1bf" stroke-width="26" stroke-linecap="round"/><path d="M30 183H300" stroke="#173741" stroke-width="14" stroke-linecap="round" stroke-dasharray="1 21"/>
+<path d="M55 170V144H101V170M68 144V121H88V144" fill="#63d8bc"/>
+<path d="M78 122L126 61L218 90" stroke="#d9fa82" stroke-width="23" stroke-linecap="round" fill="none"/>
+<g fill="#ff975e" stroke="#132c36" stroke-width="5"><circle cx="78" cy="122" r="16"/><circle cx="126" cy="61" r="16"/><circle cx="218" cy="90" r="14"/></g>
+<path d="M218 100V117M203 133V117H233V133" fill="none" stroke="#c7e8e5" stroke-width="7"/>
+<path d="M196 135H240V170H196Z M259 135H303V170H259Z" fill="#ff975e"/><path d="M218 135V151M281 135V151" stroke="#ffe2bb" stroke-width="9"/>
+<path d="M147 117Q164 98 181 117M154 126Q164 114 174 126" fill="none" stroke="#64ddc9" stroke-width="4" stroke-linecap="round"/><circle cx="164" cy="134" r="4" fill="#64ddc9"/>
+<path d="M53 200V216M276 200V216" stroke="#9bc1bf" stroke-width="11"/></svg>`
+const names=['Four industrial revolutions','Inside a smart factory','The technology toolbox','From design to delivery','The investment decision','Exam challenge']
+const key='batna-industry4-ch1-v1'
+let state={done:[],answers:[],page:0}
+try{state=JSON.parse(localStorage.getItem(key))||state}catch{}
+const app=document.querySelector('#app')
+function save(){
+ const value=Math.round((state.done.length+Math.max(state.answers.length,state.best==null?0:quiz.length))/(names.length-1+quiz.length)*100)
+ document.querySelector('#bar').value=value
+ document.querySelector('#percent').textContent=value+'% complete'
+ try{localStorage.setItem(key,JSON.stringify(state))}catch{}
+}
+const dar=t=>'<div class="dar" dir="rtl" lang="ar-DZ"><small>بالدارجة</small>'+t+'</div>'
+const fold=(title,body)=>'<details><summary>'+title+'</summary><p>'+body+'</p></details>'
+const eras=[
+['Mechanization','Steam and water power drove machines. A powered loom could weave faster than a hand loom.'],
+['Mass production','Electricity powered assembly lines. Workers repeated specialized tasks to make standardized goods at scale.'],
+['Automation','Electronics, computers and programmable controllers ran repeatable sequences. Think of your traffic lights following a timer.'],
+['Connected production','Sensors, software and machines exchange data. A factory can adjust production when a motor shows signs of wear.']]
+const tools=[
+['IoT and industrial IoT (IIoT)','The Internet of Things connects physical devices that share data. IIoT applies this to industry. For example, a networked reader sends a pallet’s radio-frequency identification (RFID) code to warehouse software.'],
+['Big data analytics','When data volume, speed or variety overwhelms conventional tools, big data analytics can reveal patterns. For example, combine sensor streams and inspection images to find when defects increase.'],
+['Artificial intelligence','A model can learn from past failures to estimate the chance of a breakdown. Machine learning is one approach to AI.'],
+['Cloud computing','Remote computing resources store and process data from several plants. A local controller can still handle urgent actions.'],
+['Automation & robots','A controller executes a rule. A robot can physically pick up a part, weld it or sort it.'],
+['Collaborative robots (cobots)','A cobot is designed to work alongside people in a shared workspace. For example, it holds a part while a worker fits the screws.'],
+['Simulation','Test a virtual production line before changing the real one. Your traffic controller is a good example.'],
+['Augmented reality','A technician sees repair instructions overlaid on the machine through a headset or phone.'],
+['Additive manufacturing','A 3D printer builds a custom part layer by layer. Useful for prototypes and small batches.'],
+['Cybersecurity','Protect devices and information. Restrict who can change a machine’s settings.'],
+['Integration','Link departments and connect suppliers and customers so an order change reaches production.'],
+['Blockchain','A shared record can help trace a product’s history across organizations.']]
+const quiz=[
+['What distinguishes Industry 4.0 from a fixed automatic sequence?',['Electricity powers the line','Machines exchange data and adapt','A machine repeats a programmed cycle'],1,'Connected equipment can use fresh data to change production decisions. A fixed timer illustrates automation.'],
+['Which change belongs to Industry 2.0?',['Electric assembly lines','Steam-powered looms','Networked sensors'],0,'Electricity enabled mass production. Steam belongs to the first revolution.'],
+['A sensor detects heat. A controller slows the motor. What makes this a cyber-physical system?',['The readings are archived','The motor uses electricity','A digital decision changes a physical process'],2,'The action affects the next reading. That is feedback.'],
+['Which technology identifies a pallet at the warehouse door?',['Simulation','RFID','Augmented reality'],1,'A reader detects the radio tag. Connecting the reader to inventory software makes the event available across the network.'],
+['Which task uses predictive maintenance?',['Estimate failure risk from vibration trends','Replace bearings every Monday','Repair the motor after failure'],0,'Prediction uses condition data to anticipate a problem. A fixed calendar is preventive maintenance.'],
+['A technician sees instructions over a real pump. Which tool is this?',['3D printing','Cloud storage','Augmented reality'],2,'Augmented reality adds digital information to the physical view.'],
+['A plant makes the same output using less energy. What improved?',['Product variety','Efficiency','Delivery speed'],1,'Energy efficiency rose because each unit took less energy. We would need labor hours to assess labor productivity.'],
+['What makes a good first pilot?',['A single line with a measured baseline','A full rollout before training','Buying sensors without a goal'],0,'Test one problem, measure the effect and train operators before expanding.'],
+['A supplier receives live inventory data. What new risk needs attention?',['Fewer product designs','Less mechanical power','Unauthorized access to shared information'],2,'Use access controls and secure connections. Share only the data needed.'],
+['What does the chapter emphasize about Industry 5.0?',['Steam power','Human–machine collaboration','Identical products'],1,'People and machines work together. Human judgment matters in decisions that affect workers.']]
+if(state.answers.length===quiz.length)state.best=Math.max(state.best??0,state.answers.filter(Boolean).length*2)
+function home(){
+ return '<article class="hero"><div><small>Industry 4.0 · Chapter 01</small><h1 tabindex="-1">The connected factory</h1><p>How does a factory spot a fault before a machine breaks? Follow one motor from its first warning to a maintenance decision.</p><button onclick="openPage('+nextPage()+')">'+(state.done.length===5&&state.answers.length===quiz.length?'Review my score':state.done.length||state.answers.length||state.best!=null?'Continue studying':'Start the lesson')+' &nbsp; →</button></div>'+art+'</article><div class="map"><div class="row"><small>Study plan</small><span>About 15 minutes</span></div>'+names.map((n,i)=>'<button onclick="openPage('+i+')"><span>0'+(i+1)+'</span>'+n+'<b>'+(i===5?(state.best!=null&&state.answers.length===quiz.length?'Best '+state.best+'/20':state.answers.length+'/10'):state.done.includes(i)?'✓':'›')+'</b></button>').join('')+'</div>'
+}
+function nextPage(){return [0,1,2,3,4].find(i=>!state.done.includes(i))??5}
+function lesson(i){
+ const lessons=[
+ '<p>Each revolution changed what a factory could do. Tap an era to see what changed.</p><div class="grid">'+eras.map(([title],j)=>'<button onclick="era('+j+')"><b>'+(j+1)+'.0</b>'+title+'</button>').join('')+'</div><div class="note readout" id="era" aria-live="polite"></div>'+dar('في 3.0 الماكينة تخدم بالبرنامج. في 4.0 تاني تتبادل المعلومات مع الماكينات الأخرى وتقدر تبدّل الخدمة حسب واش راه يصرا.')+fold('Exam prompt · Explain Industry 4.0 in one sentence','Industry 4.0 connects physical production with digital systems so machines and people can use real-time information to coordinate and adapt operations.'),
+ '<p>Imagine a conveyor motor getting hot. Move the slider to test a simplified control rule. The example threshold is 80°C.</p><div class="track"><svg viewBox="0 0 310 116" aria-label="Motor, sensor and controller"><rect x="12" y="32" width="102" height="61" rx="12" fill="#52caba"/><path stroke="#144b54" stroke-width="6" d="M35 42V83M50 42V83M65 42V83M80 42V83"/><path d="M114 60H142" stroke="#abc8c9" stroke-width="14"/><circle id="lamp" cx="98" cy="23" r="11" fill="#d9fa82"/><path d="M109 23H192V46H211" fill="none" stroke="#d9fa82" stroke-width="3" stroke-dasharray="5 5"/><rect x="211" y="24" width="88" height="69" rx="8" fill="#e2f5ed"/><text x="255" y="64" fill="#173741" font-size="22" text-anchor="middle">PLC</text><path d="M255 93V106H63V94" fill="none" stroke="#ff975e" stroke-width="3"/></svg><div class="row"><label for="heat">Motor temperature</label><strong id="temp"></strong></div><input id="heat" type="range" min="40" max="100" value="65" oninput="motor()"><div id="action" aria-live="polite"></div></div><p>A <b>cyber-physical system (CPS)</b> links sensing, computation and physical action. The programmable logic controller (PLC) reduces speed, which can help the motor cool down. The sensor then measures again.</p>'+dar('السونسور يقيس السخانة، والـ PLC يقرّر واش يدير. كي تنقص السرعة، السخانة تقدر تهبط. هذي هي حلقة الـ feedback.')+fold('Is the 80°C rule predictive maintenance?', 'No. It responds to a measurement now. Predictive maintenance uses trends, such as rising vibration over several shifts, to estimate when a fault may occur and plan an inspection.')+fold('IT, OT and the smart factory','Operational technology (OT) controls the motor. Information technology (IT) manages data and orders. Connecting them lets production planners respond to downtime. The chapter also describes intelligent manufacturing, IoT-enabled manufacturing and cloud manufacturing.'),
+ '<p>Tap each technology to see a factory example. Try to predict its role before opening it.</p>'+tools.map(t=>fold(...t)).join('')+dar('الـ IoT يوصّل المعلومة، تحليل البيانات يبيّنلك واش راه يتعاود، والـ AI يقدر يتوقّع واش ممكن يصرا.'),
+ '<p>A customer orders a custom gearbox. Follow it through three stages.</p>'+[['Design','Simulate the load and print a prototype. Test the shape before committing to a production run.'],['Production','The order reaches the line. A flexible system changes settings for a small batch. Vibration trends can warn of a worn bearing.'],['Delivery','An RFID scan updates stock. Tracking data helps the dispatcher choose a route and tell the customer when to expect delivery.']].map(([t,b],j)=>'<div class="note"><h3>'+['01','02','03'][j]+' &nbsp; '+t+'</h3>'+b+'</div>').join('')+fold('Case study · SmartFactoryKL','At Hannover Messe, SmartFactoryKL and its partners showed a production line using equipment from different manufacturers. The machines coordinated their tasks to make customized goods. This is an example of interoperability, the ability of different systems to work together.')+fold('Three benefits to distinguish','Efficiency means using fewer resources per unit. Productivity means producing more per unit of input, such as an hour of work. Customization means adapting the product to a customer’s needs.')+fold('What could improve sustainability?','Track energy per finished item and scrap rates. A better process can reduce waste. Compare the results with the starting values.'),
+ '<p>A plant loses 12 hours each month to unexpected motor failures. You have a limited budget. What would you fund first?</p><div class="choices"><button onclick="pilot(0)">Replace every motor immediately</button><button onclick="pilot(1)">Test predictive maintenance on one line</button><button onclick="pilot(2)">Store every reading indefinitely</button></div><div class="note" id="pilot" aria-live="polite">Choose a plan to see the trade-off.</div><h3>What can slow adoption?</h3><p>High costs, skills gaps, resistance to change and cyber risks. Train operators, limit access to controls and compare downtime before and after a pilot.</p><p><b>Industry 5.0</b> puts more emphasis on cooperation between people and machines. A technician can use a prediction to decide when to inspect the motor.</p>'+fold('Practice a written answer','Explain how connected sensors can reduce downtime. Name the data, the decision, one benefit and one risk.')+fold('Sample answer','A vibration sensor sends readings to a monitoring system. Analytics detects a rising trend, so a technician schedules an inspection before failure. This can reduce unplanned downtime. Access controls help protect the connected machine.')]
+ return lessons[i]
+}
+function era(n){
+ document.querySelectorAll('.grid button').forEach((b,i)=>{b.classList.toggle('active',i===n);b.setAttribute('aria-pressed',i===n)})
+ document.querySelector('#era').textContent=eras[n][1]
+}
+function motor(){
+ const n=Number(document.querySelector('#heat').value)
+ document.querySelector('#temp').textContent=n+'°C'
+ document.querySelector('#lamp').setAttribute('fill',n>=80?'#ff975e':'#d9fa82')
+ document.querySelector('#action').textContent=n>=80?'High temperature · Slow the conveyor and alert the operator.':'Normal temperature · Keep the conveyor running.'
+}
+function pilot(n){document.querySelector('#pilot').textContent=['A full replacement costs more and may leave the cause unresolved. First identify which machines fail most often.','Good choice. Monitor vibration, train staff and compare downtime with the 12-hour baseline. Expand if the benefits justify the cost.','Storage alone gives you no maintenance decision. Select useful readings and define a retention period.'][n]}
+function challenge(){
+ const n=state.answers.length
+ if(n===quiz.length){
+ const score=state.answers.filter(Boolean).length
+ return '<small>Exam challenge · Best score '+state.best+'/20</small><h2 tabindex="-1">'+score*2+' / 20</h2><p>'+score+' of 10 correct. '+(score===10?'Try explaining the motor example aloud without looking at the lesson.':'Review the questions below, then try again.')+'</p>'+quiz.map(([q,a,k,why],i)=>state.answers[i]?'':fold(q,'<b>'+a[k]+'</b><br>'+why)).join('')+(state.done.length<5?'<p class="note">You still have '+(5-state.done.length)+' of 5 lessons to finish. Use the study plan to pick up where you left off.</p>':'')+'<nav><button onclick="openPage(-1)">Study plan</button><button class="primary" onclick="state.answers=[];openPage(5)">Retry quiz</button></nav>'
+ }
+ const [q,options]=quiz[n]
+ const order=options.map((_,i)=>i)
+ for(let j=order.length-1;j>0;j--){
+   const k=Math.floor(Math.random()*(j+1))
+   ;[order[j],order[k]]=[order[k],order[j]]
+ }
+ return '<small>Question '+(n+1)+' of 10</small><h2 tabindex="-1">'+q+'</h2><div class="choices">'+order.map(i=>'<button data-choice="'+i+'" onclick="answer('+i+')">'+options[i]+'</button>').join('')+'</div><div id="feedback" aria-live="polite"></div><nav><button onclick="openPage(-1)">Study plan</button><button class="primary" id="next" hidden onclick="openPage(5)">Next question</button></nav>'
+}
+function answer(i){
+ const n=state.answers.length
+ if(n>=quiz.length)return
+ const [,options,k,why]=quiz[n]
+ if(document.querySelector('#next').hidden===false)return
+ state.answers.push(i===k)
+ document.querySelectorAll('.choices button').forEach(b=>{const j=Number(b.dataset.choice);b.disabled=true;if(j===k)b.classList.add('correct');else if(i===j)b.classList.add('wrong')})
+ document.querySelector('#feedback').innerHTML='<div class="note"><b>'+(i===k?'Correct!':'Answer · '+options[k])+'</b><br>'+why+'</div>'
+ const button=document.querySelector('#next')
+ button.hidden=false
+ if(state.answers.length===quiz.length){
+   state.best=Math.max(state.best??0,state.answers.filter(Boolean).length*2)
+   button.textContent='See my score'
+ }
+ button.scrollIntoView({block:'nearest'})
+ save()
+}
+function openPage(i){
+ state.page=i
+ if(i<0)app.innerHTML=home()
+ else if(i===5)app.innerHTML='<article>'+challenge()+'</article>'
+ else{
+ app.innerHTML='<article><small>Chapter 01 &nbsp; / &nbsp; Lesson '+(i+1)+' of 5</small><h2 tabindex="-1">'+names[i]+'</h2>'+lesson(i)+'<nav><button onclick="openPage(-1)">Study plan</button><button class="primary" onclick="finish('+i+')">'+(i===4?'Take the quiz':'Next lesson')+' →</button></nav></article>'
+ if(i===0)era(0)
+ if(i===1)motor()
+ }
+ save()
+ window.scrollTo(0,0)
+ app.querySelector('h1,h2')?.focus({preventScroll:true})
+}
+function finish(i){
+ if(!state.done.includes(i))state.done.push(i)
+ openPage(i+1)
+}
+openPage(-1)
+</script></html>
